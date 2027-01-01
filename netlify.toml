@@ -1,0 +1,13 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The app lives in a subfolder. command and publish are relative to base.
+# Netlify also reads valley-courier/netlify.toml, which holds the redirects.
+[build]
+  base = "valley-courier"
+  # Some Netlify builds (agent previews, CLI deploys) skip the dependency
+  # install, so install from the lockfile when the build tools are missing.
+  command = "test -x node_modules/.bin/tsc || npm ci --include=dev && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

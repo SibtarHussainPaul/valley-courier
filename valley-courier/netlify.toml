@@ -1,5 +1,7 @@
 [build]
-  command = "npm run build"
+  # Some Netlify builds (agent previews, CLI deploys) skip the dependency
+  # install, so install from the lockfile when the build tools are missing.
+  command = "test -x node_modules/.bin/tsc || npm ci --include=dev && npm run build"
   publish = "dist"
 
 [build.environment]

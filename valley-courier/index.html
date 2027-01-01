@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta
+      name="description"
+      content="Valley Courier — a 3D third-person open-world courier game set in a mountain town."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c25532'/%3E%3Cpath d='M7 22l9-13 9 13H7z' fill='%23f7f1e3'/%3E%3C/svg%3E"
+    />
+    <title>Valley Courier</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="Valley Courier 3D viewport"></canvas>
+
+      <div id="hud" aria-live="polite">
+        <header id="hud-top">
+          <div id="top-left-stack">
+            <div id="title-badge">
+              <h1 id="game-title">Valley Courier</h1>
+              <span id="stage-label">127 Buildings · 15 Shops &amp; Mall · Bridges · Stadium · Race Track</span>
+            </div>
+
+            <div id="mission-panel">
+              <div class="mission-header">
+                <span id="mission-tier" class="mission-tag">MISSION</span>
+                <span id="mission-progress" class="mission-meta">0/50</span>
+                <span id="mission-timer" class="mission-timer" hidden>0:00</span>
+              </div>
+              <p id="mission-title">Press M to start Mission 1</p>
+              <p id="mission-cargo" class="mission-cargo" hidden></p>
+              <div class="mission-sub-row">
+                <span id="mission-compass" class="compass-arrow" hidden>▲</span>
+                <span id="mission-objective">First parcel ($35)</span>
+                <span id="mission-dist" class="mission-meta"></span>
+              </div>
+              <p id="mission-warning" hidden></p>
+            </div>
+
+            <div id="job-banner">
+              <span class="job-tag">JOB</span>
+              <span id="stat-job">On-foot job ready at Food Shop ($18)</span>
+            </div>
+          </div>
+
+          <div id="sport-hud" hidden>
+            <div id="sport-badge">
+              <span id="sport-title">LIVE</span>
+              <span id="sport-main"></span>
+              <span id="sport-sub"></span>
+            </div>
+          </div>
+
+          <div id="telemetry-panel">
+            <div class="stat stat-money">
+              <span class="stat-label">MONEY</span>
+              <span id="stat-money" class="stat-value">$50</span>
+            </div>
+            <div class="stat stat-food">
+              <span class="stat-label">FOOD</span>
+              <span id="stat-food" class="stat-value">1</span>
+            </div>
+            <div class="stat stat-meter">
+              <div class="meter-row">
+                <span class="stat-label">FUEL</span>
+                <span id="stat-fuel" class="stat-value">—</span>
+              </div>
+              <div class="meter-track"><div id="bar-fuel" class="meter-fill meter-fuel"></div></div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+              <span class="stat-label">TIME</span>
+              <span id="stat-time" class="stat-value">Day</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">COURIER</span>
+              <span id="stat-gender" class="stat-value">Male</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">BAG</span>
+              <span id="stat-bag" class="stat-value">Ready</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">VIEW</span>
+              <span id="stat-view" class="stat-value">TPP</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">SOUND</span>
+              <span id="stat-sound" class="stat-value">ON</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">MODE</span>
+              <span id="stat-state" class="stat-value">On Foot</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">SPEED</span>
+              <span id="stat-speed" class="stat-value">0.0 m/s</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">POS</span>
+              <span id="stat-pos" class="stat-value">-13, 22</span>
+            </div>
+          </div>
+        </header>
+
+        <div id="center-prompt">
+          <div id="prompt-card">
+            <p class="prompt-heading">Click viewport to look &amp; enable audio</p>
+            <p class="prompt-sub">WASD Move/Drive · T Day/Night · V FPP/TPP · H Horn · M Menu/Save · E Interact</p>
+          </div>
+        </div>
+
+        <footer id="hud-bottom">
+          <div id="controls-bar">
+            <span><kbd>WASD</kbd> <em id="hint-move">Move</em></span>
+            <span><kbd>Mouse</kbd> Look</span>
+            <span><kbd>Shift</kbd> <em id="hint-shift">Run</em></span>
+            <span><kbd>Space</kbd> <em id="hint-space">Jump</em></span>
+            <span><kbd>E</kbd> Interact</span>
+            <span id="hint-horn-wrap" hidden><kbd>H</kbd> Horn</span>
+            <span><kbd>T</kbd> Time</span>
+            <span><kbd>V</kbd> View</span>
+            <span><kbd>M</kbd> Menu</span>
+            <span><kbd>N</kbd> Mute</span>
+            <span><kbd>1-4</kbd> Celebrate</span>
+          </div>
+
+          <div id="interact-prompt" hidden>
+            <kbd>E</kbd>
+            <span id="interact-label"></span>
+          </div>
+
+          <div id="interact-toast" hidden></div>
+        </footer>
+      </div>
+
+      <!-- On-screen mobile touch controls (visible on touch devices & viewports <= 900px) -->
+      <div id="touch-controls" aria-label="Touch Controls">
+        <div class="touch-dpad">
+          <button type="button" class="touch-btn touch-up" data-key="KeyW">▲</button>
+          <div class="touch-dpad-mid">
+            <button type="button" class="touch-btn" data-key="KeyA">◀</button>
+            <button type="button" class="touch-btn" data-key="KeyS">▼</button>
+            <button type="button" class="touch-btn" data-key="KeyD">▶</button>
+          </div>
+        </div>
+        <div class="touch-actions">
+          <div class="touch-row-sm">
+            <button type="button" class="touch-btn touch-sm" data-action="KeyT">☀/☾</button>
+            <button type="button" class="touch-btn touch-sm" data-action="KeyV">V</button>
+            <button type="button" class="touch-btn touch-sm" data-action="KeyM">M</button>
+            <button type="button" class="touch-btn touch-sm" data-key="KeyH">H</button>
+          </div>
+          <div class="touch-row-main">
+            <button type="button" class="touch-btn touch-hold" data-key="ShiftLeft">RUN</button>
+            <button type="button" class="touch-btn touch-hold" data-key="Space">JMP</button>
+            <button type="button" class="touch-btn touch-primary" data-action="KeyE">E</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="character-picker" aria-label="Choose Your Courier">
+        <div id="picker-card">
+          <h2>Choose Your Courier</h2>
+          <p class="picker-sub">Select a character to begin deliveries across the 127-building valley, 15 shops &amp; Valley Mall.</p>
+          <div class="picker-options">
+            <button id="pick-male-btn" type="button" class="picker-btn">
+              <span class="picker-swatch swatch-male"></span>
+              <span class="picker-name">Male Courier</span>
+              <span class="picker-desc">Rust jacket · Forest cap · Delivery bag</span>
+            </button>
+            <button id="pick-female-btn" type="button" class="picker-btn">
+              <span class="picker-swatch swatch-female"></span>
+              <span class="picker-name">Female Courier</span>
+              <span class="picker-desc">Teal jacket · Ponytail &amp; cap · Delivery bag</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="mall-modal" aria-label="Valley Mall Store" hidden>
+        <div id="mall-card">
+          <div class="board-header">
+            <div>
+              <h2>Valley Mall Store</h2>
+              <p id="mall-balance">Balance: $50</p>
+            </div>
+            <div class="board-actions">
+              <button id="mall-close-btn" type="button">Close</button>
+            </div>
+          </div>
+          <div id="mall-list"></div>
+        </div>
+      </section>
+
+      <section id="mission-board" aria-label="Mission Board" hidden>
+        <div id="mission-board-card">
+          <div class="board-header">
+            <div>
+              <h2>Valley Courier Missions &amp; Save</h2>
+              <p id="board-summary">0 / 50 completed · Unlock in order</p>
+            </div>
+            <div class="board-actions">
+              <button id="board-save-btn" type="button" class="btn-save">Save</button>
+              <button id="board-load-btn" type="button">Load</button>
+              <button id="board-reset-btn" type="button" class="btn-reset">Reset</button>
+              <button id="board-gender-btn" type="button">Character</button>
+              <button id="board-cancel-btn" type="button" hidden>Cancel</button>
+              <button id="board-close-btn" type="button">Close</button>
+            </div>
+          </div>
+          <div id="board-list"></div>
+        </div>
+      </section>
+
+      <div id="collapse-banner" role="alert" hidden>
+        <div id="collapse-card">
+          <p id="collapse-title">Mission Notice</p>
+          <p id="collapse-detail"></p>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
